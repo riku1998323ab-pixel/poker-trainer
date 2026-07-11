@@ -174,51 +174,66 @@
 
   .tip { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
 
-  /* ===== mobile: bigger text & roomier table ===== */
+  /* ===== mobile: much bigger text & tall roomy table ===== */
   @media (max-width: 640px) {
-    .wrap { padding: 16px 12px 40px; }
-    header h1 { font-size: 27px; }
-    header p { font-size: 14px; }
-    .score { gap: 30px; }
-    .score .n { font-size: 26px; }
-    .score .l { font-size: 12px; }
+    .wrap { padding: 16px 10px 48px; }
+    header h1 { font-size: 40px; }
+    header p { font-size: 20px; line-height: 1.4; }
+    .score { gap: 34px; margin: 16px 0 24px; }
+    .score .n { font-size: 46px; }
+    .score .l { font-size: 17px; }
 
-    .table { aspect-ratio: 7 / 6; }
-    .seat { width: clamp(70px, 21vw, 92px); }
-    .seat .av { width: 42px; height: 42px; font-size: 19px; }
-    .seat .name { font-size: 13px; }
-    .seat .pos { font-size: 11px; }
-    .seat .stack { font-size: 12px; }
-    .seat .chip { font-size: 12px; padding: 2px 8px; }
-    .seat .dealer { width: 20px; height: 20px; line-height: 20px; font-size: 12px; top: 32px; }
+    /* taller table so the enlarged seats have vertical room */
+    .table { aspect-ratio: 5 / 6; margin-bottom: 28px; }
+    .seat { width: clamp(80px, 24vw, 108px); }
+    .seat .av { width: 50px; height: 50px; font-size: 25px; border-width: 3px; }
+    .seat .name { font-size: 16px; }
+    .seat .pos { font-size: 13px; }
+    .seat .stack { font-size: 14px; white-space: nowrap; }
+    .seat .stack .sl { display: none; }
+    .seat .chip { font-size: 15px; padding: 3px 11px; margin-top: 5px; }
+    .seat .dealer { width: 26px; height: 26px; line-height: 26px; font-size: 15px; top: 40px; right: -6px; }
 
-    .pot { font-size: 20px; }
-    .pot span { font-size: 14px; }
-    .card .r, .card .s { font-size: 17px; }
+    .pot { font-size: 32px; margin-bottom: 14px; }
+    .pot span { font-size: 22px; }
+    .board { gap: 8px; }
+    .card { width: 52px; border-radius: 8px; }
+    .card .r, .card .s { font-size: 26px; }
 
-    .hero-hand .label { font-size: 13px; }
-    .facing { font-size: 16px; }
-    .formula { font-size: 15px; padding: 12px 14px; }
-    .formula .title { font-size: 12px; }
-    .formula b { font-size: 18px; }
-    button.act { font-size: 20px; padding: 18px 10px; }
+    .hero-hand { gap: 10px; margin-bottom: 22px; }
+    .hero-hand .label { font-size: 19px; letter-spacing: 3px; }
+    .hero-hand .card { width: 96px; }
 
-    .feedback .verdict { font-size: 20px; }
-    .feedback .detail, .feedback .edge { font-size: 15px; }
-    .feedback .frow { font-size: 14.5px; }
-    .feedback .frow > span:first-child { flex-basis: 78px; font-size: 13px; }
-    .feedback .made { font-size: 13.5px; }
-    .barlabel { font-size: 12px; }
-    .next { font-size: 18px; padding: 15px 34px; }
+    .action { padding: 20px; border-radius: 18px; }
+    .facing { font-size: 23px; line-height: 1.5; margin-bottom: 16px; }
+    .formula { font-size: 22px; padding: 16px 16px; line-height: 1.8; border-radius: 14px; }
+    .formula .title { font-size: 17px; margin-bottom: 8px; }
+    .formula b { font-size: 30px; }
+    .buttons { gap: 16px; }
+    button.act { font-size: 30px; padding: 26px 10px; border-radius: 16px; }
 
-    .chat h2 { font-size: 15px; }
-    .chat h2 small { font-size: 12px; }
-    .msg { font-size: 15px; max-width: 90%; }
-    .msg.sys { font-size: 12px; }
-    .quick button { font-size: 13px; padding: 8px 13px; }
-    .inrow input { font-size: 16px; }
-    .inrow button { font-size: 15px; }
-    .tip { font-size: 13px; }
+    .feedback { padding: 20px; }
+    .feedback .verdict { font-size: 30px; margin-bottom: 14px; }
+    .feedback .detail, .feedback .edge { font-size: 21px; line-height: 1.7; }
+    .feedback .fbox { padding: 14px 14px; border-radius: 12px; }
+    .feedback .frow { font-size: 20px; flex-direction: column; gap: 2px; padding: 5px 0; }
+    .feedback .frow > span:first-child { flex-basis: auto; font-size: 16px; }
+    .feedback .made { font-size: 19px; margin-top: 10px; }
+    .bar { height: 14px; }
+    .barlabel { font-size: 17px; }
+    .next { font-size: 26px; padding: 22px 40px; border-radius: 36px; }
+
+    .chat h2 { font-size: 22px; padding: 18px; }
+    .chat h2 small { font-size: 17px; display: block; margin: 6px 0 0; }
+    .log { max-height: none; padding: 18px; gap: 14px; }
+    .msg { font-size: 21px; max-width: 92%; padding: 13px 16px; line-height: 1.6; }
+    .msg.sys { font-size: 17px; }
+    .quick { gap: 9px; padding: 0 16px 14px; }
+    .quick button { font-size: 19px; padding: 12px 18px; border-radius: 26px; }
+    .inrow { padding: 16px; gap: 10px; }
+    .inrow input { font-size: 22px; padding: 15px 16px; }
+    .inrow button { font-size: 22px; padding: 0 26px; }
+    .tip { font-size: 18px; line-height: 1.7; margin-top: 22px; }
   }
 </style>
 
@@ -430,7 +445,7 @@ function render(){
     let inner=`<div class="av">${isHero?'★':(isActive?'🂠':'✕')}</div>`;
     inner+=`<div class="name">${isHero?'YOU':names[k]}</div>`;
     inner+=`<div class="pos">${posName}</div>`;
-    inner+=`<div class="stack">持ち金 ¥${(state.stacks[k]-state.bets[k]).toLocaleString()}</div>`;
+    inner+=`<div class="stack"><span class="sl">持ち金 </span>¥${(state.stacks[k]-state.bets[k]).toLocaleString()}</div>`;
     if(!isActive) inner+=`<div class="chip fold">FOLD</div>`;
     else if(state.bets[k]>0) inner+=`<div class="chip">¥${state.bets[k].toLocaleString()}</div>`;
     else if(!isHero) inner+=`<div class="chip in">IN</div>`;
