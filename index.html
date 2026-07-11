@@ -51,31 +51,40 @@
   }
   .felt-line { position: absolute; inset: 9%; border-radius: 46% / 46%; border: 2px solid rgba(227,178,60,.28); pointer-events: none; }
 
-  .seat { position: absolute; transform: translate(-50%, -50%); width: clamp(60px, 9.5vw, 82px); text-align: center; }
+  .seat { position: absolute; transform: translate(-50%, -50%); width: clamp(62px, 9.5vw, 84px); text-align: center; }
   .seat .av {
-    margin: 0 auto 3px; width: 32px; height: 32px; border-radius: 50%;
+    margin: 0 auto 3px; width: 36px; height: 36px; border-radius: 50%;
     background: linear-gradient(160deg, #2a4a3c, #163025);
     border: 2px solid rgba(255,255,255,.18);
-    display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--muted);
   }
-  .seat .name { font-size: 10px; color: var(--muted); line-height: 1.2; font-weight: 600; }
-  .seat .pos { font-size: 8px; letter-spacing: .5px; color: var(--gold-soft); }
-  .seat .stack { font-size: 9.5px; color: #c7b78c; font-variant-numeric: tabular-nums; }
+  .seat .name { font-size: 11px; color: var(--cream); line-height: 1.2; font-weight: 600; }
+  .seat .pos { font-size: 9px; letter-spacing: .5px; color: var(--gold-soft); }
+  .seat .stack { font-size: 10px; color: #c7b78c; font-variant-numeric: tabular-nums; }
   .seat .chip {
-    display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 10px;
+    display: inline-block; margin-top: 3px; padding: 2px 7px; border-radius: 10px;
+    font-size: 10px; font-weight: 800; box-shadow: 0 2px 4px rgba(0,0,0,.4); font-variant-numeric: tabular-nums;
     background: linear-gradient(160deg, #e3b23c, #b8862a); color: #241a06;
-    font-size: 9px; font-weight: 800; box-shadow: 0 2px 4px rgba(0,0,0,.4); font-variant-numeric: tabular-nums;
   }
-  .seat .chip.fold { background: rgba(0,0,0,.3); color: var(--muted); box-shadow: none; font-weight: 700; }
-  .seat.folded { opacity: .34; }
+  /* still-in players: green ring + IN badge */
+  .seat.active .av { border-color: var(--good); box-shadow: 0 0 0 3px rgba(63,178,122,.3); }
+  .seat .chip.in { background: linear-gradient(160deg, #3fb27a, #23895a); color: #eafff2; letter-spacing: 1px; }
+  /* folded players: greyed out + red badge */
+  .seat.folded { opacity: .45; filter: grayscale(.85); }
+  .seat.folded .av { border-color: rgba(255,255,255,.12); }
+  .seat.folded .name { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(209,89,90,.7); }
+  .seat .chip.fold {
+    background: rgba(209,89,90,.22); color: #f0a3a3; border: 1px solid rgba(209,89,90,.6);
+    box-shadow: none; letter-spacing: 1px;
+  }
   .seat.hero .av {
     border-color: var(--gold); background: linear-gradient(160deg, #3a5f4a, #1d3a2b);
-    box-shadow: 0 0 0 3px rgba(227,178,60,.28), 0 0 18px rgba(227,178,60,.35);
+    box-shadow: 0 0 0 3px rgba(227,178,60,.3), 0 0 20px rgba(227,178,60,.4);
   }
   .seat.hero .name { color: var(--gold); font-weight: 800; }
   .seat .dealer {
-    position: absolute; top: 26px; right: -4px; width: 16px; height: 16px; line-height: 16px;
-    border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 9px; font-weight: 800;
+    position: absolute; top: 28px; right: -4px; width: 18px; height: 18px; line-height: 18px;
+    border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 10px; font-weight: 800;
     box-shadow: 0 2px 4px rgba(0,0,0,.5);
   }
 
@@ -164,6 +173,53 @@
   .inrow button { background: var(--gold); color: var(--ink); border: none; border-radius: 10px; padding: 0 18px; font-weight: 800; cursor: pointer; font-family: inherit; }
 
   .tip { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+
+  /* ===== mobile: bigger text & roomier table ===== */
+  @media (max-width: 640px) {
+    .wrap { padding: 16px 12px 40px; }
+    header h1 { font-size: 27px; }
+    header p { font-size: 14px; }
+    .score { gap: 30px; }
+    .score .n { font-size: 26px; }
+    .score .l { font-size: 12px; }
+
+    .table { aspect-ratio: 7 / 6; }
+    .seat { width: clamp(70px, 21vw, 92px); }
+    .seat .av { width: 42px; height: 42px; font-size: 19px; }
+    .seat .name { font-size: 13px; }
+    .seat .pos { font-size: 11px; }
+    .seat .stack { font-size: 12px; }
+    .seat .chip { font-size: 12px; padding: 2px 8px; }
+    .seat .dealer { width: 20px; height: 20px; line-height: 20px; font-size: 12px; top: 32px; }
+
+    .pot { font-size: 20px; }
+    .pot span { font-size: 14px; }
+    .card .r, .card .s { font-size: 17px; }
+
+    .hero-hand .label { font-size: 13px; }
+    .facing { font-size: 16px; }
+    .formula { font-size: 15px; padding: 12px 14px; }
+    .formula .title { font-size: 12px; }
+    .formula b { font-size: 18px; }
+    button.act { font-size: 20px; padding: 18px 10px; }
+
+    .feedback .verdict { font-size: 20px; }
+    .feedback .detail, .feedback .edge { font-size: 15px; }
+    .feedback .frow { font-size: 14.5px; }
+    .feedback .frow > span:first-child { flex-basis: 78px; font-size: 13px; }
+    .feedback .made { font-size: 13.5px; }
+    .barlabel { font-size: 12px; }
+    .next { font-size: 18px; padding: 15px 34px; }
+
+    .chat h2 { font-size: 15px; }
+    .chat h2 small { font-size: 12px; }
+    .msg { font-size: 15px; max-width: 90%; }
+    .msg.sys { font-size: 12px; }
+    .quick button { font-size: 13px; padding: 8px 13px; }
+    .inrow input { font-size: 16px; }
+    .inrow button { font-size: 15px; }
+    .tip { font-size: 13px; }
+  }
 </style>
 
 <div class="wrap">
@@ -368,15 +424,16 @@ function render(){
     const {x,y}=seatCoords(k);
     const isHero=k===state.heroPos, isActive=state.active.has(k);
     const div=document.createElement('div');
-    div.className='seat'+(isHero?' hero':'')+(isActive?'':' folded');
+    div.className='seat'+(isHero?' hero':(isActive?' active':' folded'));
     div.style.left=x+'%'; div.style.top=y+'%';
     const posName=POS9[(k-state.buttonSeat+9)%9];
-    let inner=`<div class="av">${isHero?'★':'🂠'}</div>`;
+    let inner=`<div class="av">${isHero?'★':(isActive?'🂠':'✕')}</div>`;
     inner+=`<div class="name">${isHero?'YOU':names[k]}</div>`;
     inner+=`<div class="pos">${posName}</div>`;
     inner+=`<div class="stack">持ち金 ¥${(state.stacks[k]-state.bets[k]).toLocaleString()}</div>`;
     if(!isActive) inner+=`<div class="chip fold">FOLD</div>`;
     else if(state.bets[k]>0) inner+=`<div class="chip">¥${state.bets[k].toLocaleString()}</div>`;
+    else if(!isHero) inner+=`<div class="chip in">IN</div>`;
     if(k===state.buttonSeat) inner+=`<div class="dealer">D</div>`;
     div.innerHTML=inner; t.appendChild(div);
   }
