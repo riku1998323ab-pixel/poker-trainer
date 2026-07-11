@@ -181,67 +181,77 @@
 
   .tip { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
 
-  /* ===== mobile: much bigger text & tall roomy table ===== */
+  /* ===== mobile: fit the whole game on one screen (no scroll) ===== */
   @media (max-width: 640px) {
-    .wrap { padding: 16px 10px 48px; }
-    header h1 { font-size: 40px; }
-    header p { font-size: 20px; line-height: 1.4; }
-    .score { gap: 34px; margin: 16px 0 24px; }
-    .score .n { font-size: 46px; }
-    .score .l { font-size: 17px; }
+    /* after deciding, hide now-redundant prompt so the result fits without scrolling */
+    .action.answered .facing, .action.answered .odds, .action.answered .buttons { display: none; }
+    .wrap { padding: 8px 8px 10px; }
+    header { margin-bottom: 2px; }
+    header h1 { font-size: 22px; }
+    header p { display: none; }
+    .score { gap: 18px; margin: 2px 0 14px; }
+    .score > div { display: flex; align-items: baseline; gap: 4px; }
+    .score .n { font-size: 21px; }
+    .score .l { font-size: 11px; }
 
-    /* taller table so the enlarged seats have vertical room */
-    .table { aspect-ratio: 4 / 5; margin-bottom: 26px; }
-    .seat { width: clamp(66px, 19vw, 86px); }
-    .seat .av { width: 40px; height: 40px; font-size: 20px; border-width: 3px; }
-    .seat .name { font-size: 14px; }
-    .seat .pos { font-size: 11px; }
-    .seat .stack { font-size: 12px; white-space: nowrap; }
+    .table { aspect-ratio: 9 / 8; margin-bottom: 4px; }
+    .seat { width: clamp(58px, 18vw, 74px); }
+    .seat .av { width: 33px; height: 33px; font-size: 16px; border-width: 2px; }
+    .seat .name { font-size: 12px; }
+    .seat .pos { font-size: 10px; }
+    .seat .stack { font-size: 11px; white-space: nowrap; }
     .seat .stack .sl { display: none; }
-    .seat .chip { font-size: 12px; padding: 2px 8px; margin-top: 4px; }
-    .seat .dealer { width: 22px; height: 22px; line-height: 22px; font-size: 13px; top: 30px; right: -5px; }
+    .seat .chip { font-size: 11px; padding: 1px 7px; margin-top: 3px; }
+    .seat .dealer { width: 18px; height: 18px; line-height: 18px; font-size: 11px; top: 24px; right: -4px; }
 
-    .center { width: 60%; }
-    .pot { font-size: 24px; margin-bottom: 12px; }
-    .pot span { font-size: 16px; }
-    .board { gap: 4px; }
-    .card { width: 44px; border-radius: 7px; padding: 4px 4px; }
-    .card .r, .card .s { font-size: 23px; }
+    .center { width: 56%; }
+    .pot { font-size: 19px; margin-bottom: 7px; }
+    .pot span { font-size: 13px; }
+    .board { gap: 3px; }
+    .card { width: 36px; border-radius: 6px; padding: 3px 4px; }
+    .card .r, .card .s { font-size: 19px; }
 
-    .hero-hand { gap: 12px; margin-bottom: 24px; }
-    .hero-hand .label { font-size: 22px; letter-spacing: 3px; }
-    .hero-hand .card { width: 112px; }
+    .hero-hand { gap: 4px; margin-bottom: 4px; }
+    .hero-hand .label { display: none; }
+    .hero-hand .card { width: 64px; }
 
-    .action { padding: 20px; border-radius: 18px; }
-    .facing { font-size: 23px; line-height: 1.5; margin-bottom: 16px; }
-    .formula { font-size: 22px; padding: 16px 16px; line-height: 1.8; border-radius: 14px; }
-    .formula .title { font-size: 17px; margin-bottom: 8px; }
-    .formula b { font-size: 30px; }
-    .buttons { gap: 16px; }
-    button.act { font-size: 30px; padding: 26px 10px; border-radius: 16px; }
+    .action { padding: 11px; border-radius: 14px; }
+    .facing { font-size: 15px; line-height: 1.45; margin-bottom: 9px; }
+    .odds { margin-bottom: 9px; }
+    .formula { font-size: 15px; padding: 9px 12px; line-height: 1.5; border-radius: 12px; }
+    .formula .title { font-size: 12px; margin-bottom: 3px; }
+    .formula b { font-size: 21px; }
+    .buttons { gap: 12px; }
+    button.act { font-size: 22px; padding: 16px 10px; border-radius: 13px; }
 
-    .feedback { padding: 20px; }
-    .feedback .verdict { font-size: 30px; margin-bottom: 14px; }
-    .feedback .detail, .feedback .edge { font-size: 21px; line-height: 1.7; }
-    .feedback .fbox { padding: 14px 14px; border-radius: 12px; }
-    .feedback .frow { font-size: 20px; flex-direction: column; gap: 2px; padding: 5px 0; }
-    .feedback .frow > span:first-child { flex-basis: auto; font-size: 16px; }
-    .feedback .made { font-size: 19px; margin-top: 10px; }
-    .bar { height: 14px; }
-    .barlabel { font-size: 17px; }
-    .next { font-size: 26px; padding: 22px 40px; border-radius: 36px; }
+    .feedback { padding: 10px 11px; margin-top: 0; }
+    .feedback .verdict { font-size: 18px; margin-bottom: 5px; }
+    .feedback .detail { font-size: 13.5px; line-height: 1.4; }
+    .feedback .edge, .feedback .barlabel { display: none; }
+    .feedback .fbox { padding: 8px 10px; margin-bottom: 0; }
+    .feedback .frow { font-size: 13.5px; gap: 6px; padding: 1px 0; }
+    .feedback .frow > span:first-child { flex-basis: 34px; font-size: 12px; }
+    .feedback .made { font-size: 13px; margin-top: 4px; }
+    .bar { height: 8px; margin: 6px 0 0; }
+    .next { font-size: 18px; padding: 10px 26px; border-radius: 26px; margin-top: 7px; }
 
-    .chat h2 { font-size: 22px; padding: 18px; }
-    .chat h2 small { font-size: 17px; display: block; margin: 6px 0 0; }
-    .log { max-height: none; padding: 18px; gap: 14px; }
-    .msg { font-size: 21px; max-width: 92%; padding: 13px 16px; line-height: 1.6; }
-    .msg.sys { font-size: 17px; }
-    .quick { gap: 9px; padding: 0 16px 14px; }
-    .quick button { font-size: 19px; padding: 12px 18px; border-radius: 26px; }
-    .inrow { padding: 16px; gap: 10px; }
-    .inrow input { font-size: 22px; padding: 15px 16px; }
-    .inrow button { font-size: 22px; padding: 0 26px; }
-    .tip { font-size: 18px; line-height: 1.7; margin-top: 22px; }
+    /* chat collapsed by default; tap header to expand */
+    .chat { margin-top: 10px; }
+    .chat h2 { font-size: 16px; padding: 14px; cursor: pointer; position: relative; }
+    .chat h2 small { display: none; }
+    .chat .caret::after { content: '▼ タップで質問'; font-size: 12px; color: var(--muted); letter-spacing: 0; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+    .chat.open .caret::after { content: '▲ 閉じる'; }
+    .chat .log, .chat .quick, .chat .inrow { display: none; }
+    .chat.open .log { display: flex; max-height: 44vh; padding: 12px; gap: 10px; }
+    .chat.open .quick { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 12px 10px; }
+    .chat.open .inrow { display: flex; padding: 12px; gap: 8px; }
+    .msg { font-size: 16px; max-width: 92%; padding: 10px 13px; line-height: 1.55; }
+    .msg.sys { font-size: 13px; }
+    .quick button { font-size: 14px; padding: 8px 13px; border-radius: 22px; }
+    .inrow input { font-size: 16px; padding: 12px 13px; }
+    .inrow button { font-size: 16px; padding: 0 20px; }
+
+    .tip { display: none; }
   }
 </style>
 
@@ -286,8 +296,8 @@
     <button class="next" id="btnNext">次のハンド ▶</button>
   </div>
 
-  <div class="chat">
-    <h2>💬 コーチに質問 <small>この局面について何でも聞いてね</small></h2>
+  <div class="chat" id="chat">
+    <h2 id="chatH2">💬 コーチに質問 <small>この局面について何でも聞いてね</small><span class="caret" id="chatCaret"></span></h2>
     <div class="log" id="log"></div>
     <div class="quick" id="quick"></div>
     <div class="inrow">
@@ -438,7 +448,7 @@ function seatCoords(k){
   const total=9, rel=(k-state.heroPos+total)%total;
   const angle=Math.PI/2 + (rel/total)*Math.PI*2;
   const narrow=window.matchMedia('(max-width:640px)').matches;
-  const rx=narrow?40:46, ry=narrow?45:44;
+  const rx=narrow?41:46, ry=narrow?41:44;
   return { x:50+rx*Math.cos(angle), y:50+ry*Math.sin(angle) };
 }
 
@@ -469,19 +479,21 @@ function render(){
 
   const streetName=['プリフロップ','フロップ','ターン','リバー'][[0,3,4,5].indexOf(state.nBoard)];
   const aggName=names[state.aggressor];
-  el('facing').innerHTML=`<b>${aggName}</b>が <b>¥${state.toCall.toLocaleString()}</b> ベット。残り<b>${state.nOpp}人</b>のポット（${streetName}）で、あなた（${state.heroPosName}）の番。`;
+  el('facing').innerHTML=`<b>${aggName}</b> が <b>¥${state.toCall.toLocaleString()}</b> ベット ・ 残り<b>${state.nOpp}人</b> ・ ${streetName} ・ あなた=<b>${state.heroPosName}</b>`;
   el('oddsLine').innerHTML=
     `<div class="formula"><div class="title">必要勝率（ポットオッズ）</div>`+
     `コール額 <span class="op">÷</span>（ポット <span class="op">＋</span> コール額）<br>`+
     `= ¥${state.toCall.toLocaleString()} <span class="op">÷</span>（¥${state.potNow.toLocaleString()} <span class="op">＋</span> ¥${state.toCall.toLocaleString()}）= <b>${(state.requiredEq*100).toFixed(1)}%</b></div>`;
 
   el('feedback').className='feedback'; el('btnNext').className='next';
+  document.querySelector('.action').classList.remove('answered');
   el('btnFold').disabled=false; el('btnCall').disabled=false; state.answered=false;
 }
 
 function decide(userCalls){
   if(state.answered) return;
   state.answered=true; el('btnFold').disabled=true; el('btnCall').disabled=true;
+  document.querySelector('.action').classList.add('answered');
   const iters=state.nBoard>=4?4000:(state.nBoard===3?3500:2500);
   const eq=equity(state.hero,state.board,state.nOpp,iters);
   state.eq=eq;
@@ -500,9 +512,8 @@ function decide(userCalls){
     ? `勝率が必要ラインを <span class="hl">+${edge.toFixed(1)}pt</span> 上回るのでコールが +EV。`
     : `勝率が必要ラインに <span class="hl">${edge.toFixed(1)}pt</span> 足りずコールは -EV。降りが正解。`;
   let detail=`<div class="fbox">`+
-    `<div class="frow"><span>あなたの勝率</span><span>= 勝ち数 ÷ 試行回数（モンテカルロ ${iters.toLocaleString()}回）</span></div>`+
-    `<div class="frow"><span></span><span>= ${wins.toLocaleString()} ÷ ${iters.toLocaleString()} = <span class="hl">${(eq*100).toFixed(1)}%</span></span></div>`+
-    `<div class="frow"><span>必要勝率</span><span>= ¥${state.toCall.toLocaleString()} ÷（¥${state.potNow.toLocaleString()}＋¥${state.toCall.toLocaleString()}）= <span class="hl">${(need*100).toFixed(1)}%</span></span></div>`+
+    `<div class="frow"><span>勝率</span><span>${wins.toLocaleString()} ÷ ${iters.toLocaleString()}（試行）= <span class="hl">${(eq*100).toFixed(1)}%</span></span></div>`+
+    `<div class="frow"><span>必要</span><span>¥${state.toCall.toLocaleString()} ÷（¥${state.potNow.toLocaleString()}＋¥${state.toCall.toLocaleString()}）= <span class="hl">${(need*100).toFixed(1)}%</span></span></div>`+
     `<div class="frow judge"><span>判定</span><span><span class="hl">${(eq*100).toFixed(1)}%</span> ${eq>=need?'≥':'<'} <span class="hl">${(need*100).toFixed(1)}%</span> → ${eq>=need?'かける':'降りる'}</span></div>`+
     `</div><div class="edge">${edgeTxt}</div>`;
   if(madeName) detail+=`<div class="made">現在の役: ${madeName}</div>`;
@@ -611,6 +622,7 @@ function buildQuick(){
 el('btnFold').onclick=()=>decide(false);
 el('btnCall').onclick=()=>decide(true);
 el('btnNext').onclick=newHand;
+el('chatH2').onclick=()=>{ const c=el('chat'); c.classList.toggle('open'); if(c.classList.contains('open')) setTimeout(()=>el('chatInput').scrollIntoView({block:'center',behavior:'smooth'}),50); };
 el('chatSend').onclick=()=>sendChat(el('chatInput').value);
 el('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(el('chatInput').value); });
 document.addEventListener('keydown',(e)=>{
