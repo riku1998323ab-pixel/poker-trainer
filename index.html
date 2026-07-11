@@ -1,3 +1,10 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
 <title>ポーカー判断トレーナー</title>
 <style>
   :root {
@@ -184,25 +191,26 @@
     .score .l { font-size: 17px; }
 
     /* taller table so the enlarged seats have vertical room */
-    .table { aspect-ratio: 5 / 6; margin-bottom: 28px; }
-    .seat { width: clamp(80px, 24vw, 108px); }
-    .seat .av { width: 50px; height: 50px; font-size: 25px; border-width: 3px; }
-    .seat .name { font-size: 16px; }
-    .seat .pos { font-size: 13px; }
-    .seat .stack { font-size: 14px; white-space: nowrap; }
+    .table { aspect-ratio: 4 / 5; margin-bottom: 26px; }
+    .seat { width: clamp(66px, 19vw, 86px); }
+    .seat .av { width: 40px; height: 40px; font-size: 20px; border-width: 3px; }
+    .seat .name { font-size: 14px; }
+    .seat .pos { font-size: 11px; }
+    .seat .stack { font-size: 12px; white-space: nowrap; }
     .seat .stack .sl { display: none; }
-    .seat .chip { font-size: 15px; padding: 3px 11px; margin-top: 5px; }
-    .seat .dealer { width: 26px; height: 26px; line-height: 26px; font-size: 15px; top: 40px; right: -6px; }
+    .seat .chip { font-size: 12px; padding: 2px 8px; margin-top: 4px; }
+    .seat .dealer { width: 22px; height: 22px; line-height: 22px; font-size: 13px; top: 30px; right: -5px; }
 
-    .pot { font-size: 32px; margin-bottom: 14px; }
-    .pot span { font-size: 22px; }
-    .board { gap: 8px; }
-    .card { width: 52px; border-radius: 8px; }
-    .card .r, .card .s { font-size: 26px; }
+    .center { width: 60%; }
+    .pot { font-size: 24px; margin-bottom: 12px; }
+    .pot span { font-size: 16px; }
+    .board { gap: 4px; }
+    .card { width: 44px; border-radius: 7px; padding: 4px 4px; }
+    .card .r, .card .s { font-size: 23px; }
 
-    .hero-hand { gap: 10px; margin-bottom: 22px; }
-    .hero-hand .label { font-size: 19px; letter-spacing: 3px; }
-    .hero-hand .card { width: 96px; }
+    .hero-hand { gap: 12px; margin-bottom: 24px; }
+    .hero-hand .label { font-size: 22px; letter-spacing: 3px; }
+    .hero-hand .card { width: 112px; }
 
     .action { padding: 20px; border-radius: 18px; }
     .facing { font-size: 23px; line-height: 1.5; margin-bottom: 16px; }
@@ -429,7 +437,9 @@ function newHand(){
 function seatCoords(k){
   const total=9, rel=(k-state.heroPos+total)%total;
   const angle=Math.PI/2 + (rel/total)*Math.PI*2;
-  return { x:50+46*Math.cos(angle), y:50+44*Math.sin(angle) };
+  const narrow=window.matchMedia('(max-width:640px)').matches;
+  const rx=narrow?40:46, ry=narrow?45:44;
+  return { x:50+rx*Math.cos(angle), y:50+ry*Math.sin(angle) };
 }
 
 function render(){
@@ -614,3 +624,6 @@ buildQuick();
 chatAppend('bot','やあ！コーチだよ。配られた局面について聞きたいことを、下のボタンか入力欄からどうぞ。');
 newHand();
 </script>
+
+</body>
+</html>
