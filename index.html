@@ -1,0 +1,544 @@
+<title>ポーカー判断トレーナー</title>
+<style>
+  :root {
+    --felt: #0c4a34;
+    --felt-edge: #072d20;
+    --felt-glow: #14663f;
+    --rail: #4a2f1a;
+    --rail-light: #6b4322;
+    --gold: #e3b23c;
+    --gold-soft: #c79a35;
+    --cream: #f4ecd8;
+    --muted: #a9bdae;
+    --card-face: #f7f3e8;
+    --red: #c0392b;
+    --black: #1c2530;
+    --good: #3fb27a;
+    --bad: #d1595a;
+    --ink: #0a1f17;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(120% 90% at 50% -10%, #103a2b 0%, #071f16 60%, #04120d 100%);
+    color: var(--cream);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 4.6vw, 34px);
+    letter-spacing: .5px; margin: 0; color: var(--gold);
+    text-shadow: 0 2px 6px rgba(0,0,0,.5);
+  }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+  .score { display: flex; justify-content: center; gap: 22px; margin: 10px 0 18px; font-variant-numeric: tabular-nums; }
+  .score div { text-align: center; }
+  .score .n { font-size: 20px; font-weight: 700; color: var(--cream); }
+  .score .good-n { color: var(--good); }
+  .score .l { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+  .table {
+    position: relative; aspect-ratio: 16 / 10; border-radius: 46% / 46%;
+    background: radial-gradient(80% 80% at 50% 40%, var(--felt-glow) 0%, var(--felt) 55%, var(--felt-edge) 100%);
+    box-shadow: 0 0 0 14px var(--rail), 0 0 0 16px var(--rail-light), 0 26px 60px rgba(0,0,0,.55), inset 0 0 70px rgba(0,0,0,.45);
+    margin-bottom: 20px;
+  }
+  .felt-line { position: absolute; inset: 9%; border-radius: 46% / 46%; border: 2px solid rgba(227,178,60,.28); pointer-events: none; }
+
+  .seat { position: absolute; transform: translate(-50%, -50%); width: clamp(60px, 9.5vw, 82px); text-align: center; }
+  .seat .av {
+    margin: 0 auto 3px; width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(160deg, #2a4a3c, #163025);
+    border: 2px solid rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted);
+  }
+  .seat .name { font-size: 10px; color: var(--muted); line-height: 1.2; font-weight: 600; }
+  .seat .pos { font-size: 8px; letter-spacing: .5px; color: var(--gold-soft); }
+  .seat .stack { font-size: 9.5px; color: #c7b78c; font-variant-numeric: tabular-nums; }
+  .seat .chip {
+    display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 10px;
+    background: linear-gradient(160deg, #e3b23c, #b8862a); color: #241a06;
+    font-size: 9px; font-weight: 800; box-shadow: 0 2px 4px rgba(0,0,0,.4); font-variant-numeric: tabular-nums;
+  }
+  .seat .chip.fold { background: rgba(0,0,0,.3); color: var(--muted); box-shadow: none; font-weight: 700; }
+  .seat.folded { opacity: .34; }
+  .seat.hero .av {
+    border-color: var(--gold); background: linear-gradient(160deg, #3a5f4a, #1d3a2b);
+    box-shadow: 0 0 0 3px rgba(227,178,60,.28), 0 0 18px rgba(227,178,60,.35);
+  }
+  .seat.hero .name { color: var(--gold); font-weight: 800; }
+  .seat .dealer {
+    position: absolute; top: 26px; right: -4px; width: 16px; height: 16px; line-height: 16px;
+    border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 9px; font-weight: 800;
+    box-shadow: 0 2px 4px rgba(0,0,0,.5);
+  }
+
+  .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 78%; }
+  .pot { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 700; font-size: 15px; margin-bottom: 8px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .pot span { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .board { display: flex; gap: clamp(4px, 1.2vw, 8px); justify-content: center; }
+
+  .card {
+    width: clamp(38px, 7vw, 56px); aspect-ratio: 5 / 7; border-radius: 6px; background: var(--card-face);
+    box-shadow: 0 4px 10px rgba(0,0,0,.4); display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4px 5px; font-family: Georgia, serif; font-weight: 700; line-height: 1; position: relative;
+  }
+  .card .r { font-size: clamp(13px, 2.6vw, 19px); }
+  .card .s { font-size: clamp(13px, 2.6vw, 19px); align-self: flex-end; }
+  .card.red { color: var(--red); }
+  .card.black { color: var(--black); }
+  .card.placeholder { background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, rgba(255,255,255,.02) 6px 12px); border: 1.5px dashed rgba(255,255,255,.2); box-shadow: none; }
+
+  .hero-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -4px 0 14px; }
+  .hero-hand .label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .hero-hand .cards { display: flex; gap: 8px; }
+  .hero-hand .card { width: clamp(52px, 11vw, 72px); }
+
+  .action { background: rgba(4,20,14,.6); border: 1px solid rgba(227,178,60,.2); border-radius: 14px; padding: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .facing { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .facing b { color: var(--cream); }
+  .odds { margin-bottom: 14px; }
+  .formula {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(227,178,60,.22); border-radius: 10px;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.7; color: var(--muted);
+    font-variant-numeric: tabular-nums; text-align: center;
+  }
+  .formula .title { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  .formula b { color: var(--gold); font-size: 14px; }
+  .formula .op { color: var(--cream); }
+  .buttons { display: flex; gap: 12px; }
+  button.act { flex: 1; padding: 15px 10px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; cursor: pointer; letter-spacing: .5px; font-family: inherit; transition: transform .08s, filter .15s; color: #fff; }
+  button.act:active { transform: translateY(1px); }
+  button.fold { background: linear-gradient(160deg, #b8474a, #8f2f33); }
+  button.call { background: linear-gradient(160deg, #3fb27a, #268a5b); }
+  button.act:hover { filter: brightness(1.08); }
+  button.act:disabled { opacity: .4; cursor: default; filter: none; }
+  button.act:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .feedback { margin-top: 14px; border-radius: 12px; padding: 15px 16px; display: none; }
+  .feedback.show { display: block; animation: pop .25s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .feedback.win { background: rgba(63,178,122,.14); border: 1px solid rgba(63,178,122,.45); }
+  .feedback.lose { background: rgba(209,89,90,.14); border: 1px solid rgba(209,89,90,.45); }
+  .feedback .verdict { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+  .feedback.win .verdict { color: var(--good); }
+  .feedback.lose .verdict { color: var(--bad); }
+  .feedback .detail { font-size: 13px; line-height: 1.65; color: var(--cream); }
+  .feedback .detail .hl { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .feedback .fbox { background: rgba(0,0,0,.22); border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .feedback .frow { display: flex; gap: 8px; font-size: 12.5px; padding: 2px 0; }
+  .feedback .frow > span:first-child { flex: 0 0 68px; color: var(--muted); font-size: 11px; padding-top: 1px; }
+  .feedback .frow.judge { border-top: 1px solid rgba(255,255,255,.1); margin-top: 4px; padding-top: 6px; font-weight: 700; }
+  .feedback .edge { font-size: 12.5px; }
+  .feedback .made { color: var(--muted); margin-top: 6px; font-size: 12px; }
+  .bar { height: 8px; border-radius: 4px; margin: 10px 0 4px; overflow: hidden; background: rgba(255,255,255,.1); }
+  .bar .eq { height: 100%; background: var(--good); }
+  .barlabel { font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+  .next { display: none; margin: 14px auto 0; padding: 13px 30px; background: var(--gold); color: var(--ink); border: none; border-radius: 30px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .next:hover { filter: brightness(1.06); }
+  .next.show { display: block; }
+  .next:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+
+  /* chatbot */
+  .chat { margin-top: 20px; background: rgba(4,20,14,.6); border: 1px solid rgba(227,178,60,.2); border-radius: 14px; overflow: hidden; }
+  .chat h2 { margin: 0; padding: 13px 16px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid rgba(255,255,255,.08); font-family: Georgia, serif; }
+  .chat h2 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-family: inherit; font-size: 11px; margin-left: 8px; }
+  .log { max-height: 320px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 86%; padding: 9px 12px; border-radius: 13px; font-size: 13px; line-height: 1.65; }
+  .msg.bot { background: rgba(255,255,255,.06); align-self: flex-start; border-bottom-left-radius: 3px; }
+  .msg.user { background: var(--felt-glow); align-self: flex-end; border-bottom-right-radius: 3px; color: #eafff2; }
+  .msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 11px; padding: 2px; }
+  .msg .hl { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+  .quick button { background: rgba(227,178,60,.14); border: 1px solid rgba(227,178,60,.35); color: var(--cream); border-radius: 20px; padding: 6px 11px; font-size: 11px; cursor: pointer; font-family: inherit; }
+  .quick button:hover { background: rgba(227,178,60,.24); }
+  .inrow { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.08); }
+  .inrow input { flex: 1; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 11px 12px; color: var(--cream); font-size: 13px; font-family: inherit; }
+  .inrow input:focus { outline: 2px solid var(--gold); }
+  .inrow button { background: var(--gold); color: var(--ink); border: none; border-radius: 10px; padding: 0 18px; font-weight: 800; cursor: pointer; font-family: inherit; }
+
+  .tip { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>♠ ポーカー判断トレーナー ♥</h1>
+    <p>8人テーブル・テキサスホールデム — かける（コール）か 降りる（フォールド）か</p>
+  </header>
+
+  <div class="score">
+    <div><div class="n good-n" id="sCorrect">0</div><div class="l">正解</div></div>
+    <div><div class="n" id="sTotal">0</div><div class="l">ハンド数</div></div>
+    <div><div class="n" id="sRate">—</div><div class="l">正解率</div></div>
+  </div>
+
+  <div class="table" id="table">
+    <div class="felt-line"></div>
+    <div class="center">
+      <div class="pot" id="pot"></div>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+
+  <div class="hero-hand">
+    <div class="label">あなたの手札</div>
+    <div class="cards" id="hero"></div>
+  </div>
+
+  <div class="action">
+    <div class="facing" id="facing"></div>
+    <div class="odds" id="oddsLine"></div>
+    <div class="buttons">
+      <button class="act fold" id="btnFold">降りる</button>
+      <button class="act call" id="btnCall">かける</button>
+    </div>
+    <div class="feedback" id="feedback">
+      <div class="verdict" id="verdict"></div>
+      <div class="detail" id="detail"></div>
+      <div class="bar"><div class="eq" id="barEq"></div></div>
+      <div class="barlabel"><span>あなたの勝率</span><span id="barTxt"></span></div>
+    </div>
+    <button class="next" id="btnNext">次のハンド ▶</button>
+  </div>
+
+  <div class="chat">
+    <h2>💬 コーチに質問 <small>この局面について何でも聞いてね</small></h2>
+    <div class="log" id="log"></div>
+    <div class="quick" id="quick"></div>
+    <div class="inrow">
+      <input id="chatInput" placeholder="例: この手どうすべき？ / ポジションは？" autocomplete="off">
+      <button id="chatSend">送信</button>
+    </div>
+  </div>
+
+  <p class="tip">「かける」＝ポットに見合う勝率があるとき正解。<br>コールに必要な勝率（ポットオッズ）を、実際の勝率がモンテカルロ計算で上回っていれば +EV です。</p>
+</div>
+
+<script>
+const SUITS = [{ s:'♠', c:'black' }, { s:'♥', c:'red' }, { s:'♦', c:'red' }, { s:'♣', c:'black' }];
+const SUIT_JP = ['スペード','ハート','ダイヤ','クラブ'];
+const RANK_STR = { 14:'A',13:'K',12:'Q',11:'J',10:'10',9:'9',8:'8',7:'7',6:'6',5:'5',4:'4',3:'3',2:'2' };
+const CAT_NAME = ['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'];
+const POS9 = ['BTN','SB','BB','UTG','UTG+1','MP','LJ','HJ','CO'];
+
+function makeDeck(){ const d=[]; for(let si=0;si<4;si++) for(let r=2;r<=14;r++) d.push({r,si}); return d; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function rankCards(cards){
+  let best=-1,bestCat=0; const n=cards.length;
+  for(let a=0;a<n-4;a++) for(let b=a+1;b<n-3;b++) for(let c=b+1;c<n-2;c++) for(let d=c+1;d<n-1;d++) for(let e=d+1;e<n;e++){
+    const res=eval5([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+    if(res.score>best){ best=res.score; bestCat=res.cat; }
+  }
+  return { score:best, cat:bestCat };
+}
+function eval5(cs){
+  const ranks=cs.map(c=>c.r).sort((x,y)=>y-x); const suits=cs.map(c=>c.si);
+  const flush=suits.every(s=>s===suits[0]);
+  const cnt={}; ranks.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+  const groups=Object.keys(cnt).map(Number).map(r=>({r,n:cnt[r]})).sort((a,b)=>b.n-a.n||b.r-a.r);
+  const uniq=[...new Set(ranks)]; let straight=false,sh=0;
+  if(uniq.length===5){
+    if(uniq[0]-uniq[4]===4){ straight=true; sh=uniq[0]; }
+    else if(uniq[0]===14&&uniq[1]===5&&uniq[4]===2){ straight=true; sh=5; }
+  }
+  let cat,tie;
+  if(straight&&flush){ cat=8; tie=[sh]; }
+  else if(groups[0].n===4){ cat=7; tie=[groups[0].r,groups[1].r]; }
+  else if(groups[0].n===3&&groups[1].n===2){ cat=6; tie=[groups[0].r,groups[1].r]; }
+  else if(flush){ cat=5; tie=ranks; }
+  else if(straight){ cat=4; tie=[sh]; }
+  else if(groups[0].n===3){ cat=3; tie=[groups[0].r,...groups.slice(1).map(g=>g.r)]; }
+  else if(groups[0].n===2&&groups[1].n===2){ cat=2; tie=[groups[0].r,groups[1].r,groups[2].r]; }
+  else if(groups[0].n===2){ cat=1; tie=[groups[0].r,...groups.slice(1).map(g=>g.r)]; }
+  else { cat=0; tie=ranks; }
+  let score=cat; for(let i=0;i<5;i++) score=score*15+(tie[i]||0);
+  return { score, cat };
+}
+function equity(hero,board,nOpp,iters){
+  const used=new Set([...hero,...board].map(c=>c.si*100+c.r));
+  const pool=makeDeck().filter(c=>!used.has(c.si*100+c.r));
+  let win=0;
+  for(let it=0;it<iters;it++){
+    shuffle(pool); let idx=0; const b=board.slice();
+    while(b.length<5) b.push(pool[idx++]);
+    const hs=rankCards([...hero,...b]).score; let beaten=false,ties=1;
+    for(let o=0;o<nOpp;o++){
+      const os=rankCards([pool[idx++],pool[idx++],...b]).score;
+      if(os>hs){ beaten=true; break; } if(os===hs) ties++;
+    }
+    if(!beaten) win+=1/ties;
+  }
+  return win/iters;
+}
+
+function preflopTier(h){
+  const a=Math.max(h[0].r,h[1].r), b=Math.min(h[0].r,h[1].r);
+  const suited=h[0].si===h[1].si, pair=a===b, gap=a-b;
+  if(pair){
+    if(a>=13) return {t:'プレミアム',note:'最上位のペア。積極的にレイズしていい。'};
+    if(a>=10) return {t:'強い',note:'大きめのペア。多くの場面でコール〜レイズ。'};
+    return {t:'中程度',note:'小さいペア。セットを狙える安いポットや多人数なら価値あり。'};
+  }
+  if(a===14&&b>=12) return {t:'プレミアム',note:'AK/AQ。強いブロードウェイ。'};
+  if(a>=13&&b>=11) return {t:'強い',note:'高いブロードウェイ同士。'};
+  if(suited&&a>=12&&gap<=4) return {t:'投機的に良い',note:'スーテッドで伸びしろあり。'};
+  if(a>=12&&b>=10) return {t:'まずまず',note:'ブロードウェイ寄り。ポジションがあれば。'};
+  if(suited&&gap<=1) return {t:'投機的',note:'スーテッドコネクター。多人数の安いポット向き。'};
+  return {t:'弱い',note:'降り気味に。ポジションと価格次第。'};
+}
+function drawInfo(h,board){
+  const cards=[...h,...board]; const out=[];
+  const sc=[0,0,0,0]; cards.forEach(c=>sc[c.si]++);
+  if(sc.some(x=>x===4)) out.push('フラッシュドロー');
+  const rset=new Set(cards.map(c=>c.r)); if(rset.has(14)) rset.add(1);
+  let sd=false;
+  for(let lo=1;lo<=10;lo++){ let cnt=0; for(let k=lo;k<lo+5;k++) if(rset.has(k)) cnt++; if(cnt===4) sd=true; }
+  if(sd) out.push('ストレートドロー');
+  return out;
+}
+function posCat(name){
+  if(['BTN','CO','HJ'].includes(name)) return {c:'レイト（有利）', note:'ポジションが良い。相手の行動を見てから動けるので広めのレンジで戦える。'};
+  if(['SB','BB'].includes(name)) return {c:'ブラインド', note:'既にチップを置いているが、以降のストリートで最初に動く不利（アウトオブポジション）。'};
+  if(['UTG','UTG+1'].includes(name)) return {c:'アーリー（不利）', note:'一番早く動く位置。後ろに多くの相手が残るので強い手に絞るべき。'};
+  return {c:'ミドル', note:'標準的な位置。手の強さとポジションのバランスで判断。'};
+}
+
+const names = ['Ken','Yui','Rio','Sho','Emi','Dai','Aki','Nao','Mai'];
+let state=null; let stats={correct:0,total:0};
+function el(id){ return document.getElementById(id); }
+function cardHTML(card){ const s=SUITS[card.si]; return `<div class="card ${s.c}"><span class="r">${RANK_STR[card.r]}</span><span class="s">${s.s}</span></div>`; }
+function cardName(c){ return RANK_STR[c.r]+SUIT_JP[c.si]; }
+
+function newHand(){
+  const deck=shuffle(makeDeck()); let i=0;
+  const hero=[deck[i++],deck[i++]];
+  const nOpp=2+Math.floor(Math.random()*6);
+  const sr=Math.random();
+  let nBoard = sr<0.4?0 : sr<0.7?3 : sr<0.88?4 : 5;
+  const board=[]; for(let b=0;b<nBoard;b++) board.push(deck[i++]);
+
+  const bb=100;
+  const buttonSeat=Math.floor(Math.random()*9);
+  const heroPos=Math.floor(Math.random()*9);
+  const heroPosName=POS9[(heroPos-buttonSeat+9)%9];
+
+  const seats=Array.from({length:9},(_,k)=>k);
+  const others=seats.filter(k=>k!==heroPos); shuffle(others);
+  const activeOpp=others.slice(0,nOpp);
+  const active=new Set([heroPos,...activeOpp]);
+
+  const basePot=(2+Math.floor(Math.random()*8))*bb;
+  const betFrac=[0.33,0.5,0.66,0.75,1][Math.floor(Math.random()*5)];
+  const betSize=Math.max(bb, Math.round(basePot*betFrac/bb)*bb);
+
+  const stacks={}, bets={};
+  for(const k of seats){ stacks[k]=(60+Math.floor(Math.random()*180))*bb; bets[k]=0; }
+  const aggressor=activeOpp[Math.floor(Math.random()*activeOpp.length)];
+  bets[aggressor]=betSize;
+  let potNow=basePot+betSize;
+  for(const k of activeOpp){
+    if(k===aggressor) continue;
+    if(Math.random()<0.55){ bets[k]=betSize; potNow+=betSize; }
+  }
+
+  const toCall=betSize;
+  state={ hero,board,nBoard,nOpp,potNow,toCall,heroPos,buttonSeat,heroPosName,active,stacks,bets,aggressor,bb,
+    answered:false, eq:null, requiredEq: toCall/(potNow+toCall) };
+  render();
+  chatSys('— 新しいハンドが配られました —');
+}
+
+function seatCoords(k){
+  const total=9, rel=(k-state.heroPos+total)%total;
+  const angle=Math.PI/2 + (rel/total)*Math.PI*2;
+  return { x:50+46*Math.cos(angle), y:50+44*Math.sin(angle) };
+}
+
+function render(){
+  const t=el('table');
+  [...t.querySelectorAll('.seat')].forEach(n=>n.remove());
+  for(let k=0;k<9;k++){
+    const {x,y}=seatCoords(k);
+    const isHero=k===state.heroPos, isActive=state.active.has(k);
+    const div=document.createElement('div');
+    div.className='seat'+(isHero?' hero':'')+(isActive?'':' folded');
+    div.style.left=x+'%'; div.style.top=y+'%';
+    const posName=POS9[(k-state.buttonSeat+9)%9];
+    let inner=`<div class="av">${isHero?'★':'🂠'}</div>`;
+    inner+=`<div class="name">${isHero?'YOU':names[k]}</div>`;
+    inner+=`<div class="pos">${posName}</div>`;
+    inner+=`<div class="stack">持ち金 ¥${(state.stacks[k]-state.bets[k]).toLocaleString()}</div>`;
+    if(!isActive) inner+=`<div class="chip fold">FOLD</div>`;
+    else if(state.bets[k]>0) inner+=`<div class="chip">¥${state.bets[k].toLocaleString()}</div>`;
+    if(k===state.buttonSeat) inner+=`<div class="dealer">D</div>`;
+    div.innerHTML=inner; t.appendChild(div);
+  }
+  el('pot').innerHTML=`POT <span>¥</span>${state.potNow.toLocaleString()}`;
+  const board=el('board'); board.innerHTML='';
+  for(let b=0;b<5;b++) board.innerHTML += b<state.nBoard ? cardHTML(state.board[b]) : `<div class="card placeholder"></div>`;
+  el('hero').innerHTML=state.hero.map(c=>cardHTML(c)).join('');
+
+  const streetName=['プリフロップ','フロップ','ターン','リバー'][[0,3,4,5].indexOf(state.nBoard)];
+  const aggName=names[state.aggressor];
+  el('facing').innerHTML=`<b>${aggName}</b>が <b>¥${state.toCall.toLocaleString()}</b> ベット。残り<b>${state.nOpp}人</b>のポット（${streetName}）で、あなた（${state.heroPosName}）の番。`;
+  el('oddsLine').innerHTML=
+    `<div class="formula"><div class="title">必要勝率（ポットオッズ）</div>`+
+    `コール額 <span class="op">÷</span>（ポット <span class="op">＋</span> コール額）<br>`+
+    `= ¥${state.toCall.toLocaleString()} <span class="op">÷</span>（¥${state.potNow.toLocaleString()} <span class="op">＋</span> ¥${state.toCall.toLocaleString()}）= <b>${(state.requiredEq*100).toFixed(1)}%</b></div>`;
+
+  el('feedback').className='feedback'; el('btnNext').className='next';
+  el('btnFold').disabled=false; el('btnCall').disabled=false; state.answered=false;
+}
+
+function decide(userCalls){
+  if(state.answered) return;
+  state.answered=true; el('btnFold').disabled=true; el('btnCall').disabled=true;
+  const iters=state.nBoard>=4?4000:(state.nBoard===3?3500:2500);
+  const eq=equity(state.hero,state.board,state.nOpp,iters);
+  state.eq=eq;
+  const need=state.requiredEq, shouldCall=eq>=need, correct=userCalls===shouldCall;
+  let madeName=''; if(state.nBoard>=3) madeName=CAT_NAME[rankCards([...state.hero,...state.board]).cat];
+
+  stats.total++; if(correct) stats.correct++;
+  el('sCorrect').textContent=stats.correct; el('sTotal').textContent=stats.total;
+  el('sRate').textContent=Math.round(stats.correct/stats.total*100)+'%';
+
+  const fb=el('feedback'); fb.className='feedback show '+(correct?'win':'lose');
+  el('verdict').textContent=correct ? `◎ 正解！ ${userCalls?'かけて OK':'降りて OK'}` : `✕ 不正解 — 正しくは「${shouldCall?'かける':'降りる'}」`;
+  const edge=(eq-need)*100;
+  const wins=Math.round(eq*iters);
+  const edgeTxt = edge>=0
+    ? `勝率が必要ラインを <span class="hl">+${edge.toFixed(1)}pt</span> 上回るのでコールが +EV。`
+    : `勝率が必要ラインに <span class="hl">${edge.toFixed(1)}pt</span> 足りずコールは -EV。降りが正解。`;
+  let detail=`<div class="fbox">`+
+    `<div class="frow"><span>あなたの勝率</span><span>= 勝ち数 ÷ 試行回数（モンテカルロ ${iters.toLocaleString()}回）</span></div>`+
+    `<div class="frow"><span></span><span>= ${wins.toLocaleString()} ÷ ${iters.toLocaleString()} = <span class="hl">${(eq*100).toFixed(1)}%</span></span></div>`+
+    `<div class="frow"><span>必要勝率</span><span>= ¥${state.toCall.toLocaleString()} ÷（¥${state.potNow.toLocaleString()}＋¥${state.toCall.toLocaleString()}）= <span class="hl">${(need*100).toFixed(1)}%</span></span></div>`+
+    `<div class="frow judge"><span>判定</span><span><span class="hl">${(eq*100).toFixed(1)}%</span> ${eq>=need?'≥':'<'} <span class="hl">${(need*100).toFixed(1)}%</span> → ${eq>=need?'かける':'降りる'}</span></div>`+
+    `</div><div class="edge">${edgeTxt}</div>`;
+  if(madeName) detail+=`<div class="made">現在の役: ${madeName}</div>`;
+  el('detail').innerHTML=detail;
+  el('barEq').style.width=Math.min(100,eq*100)+'%';
+  el('barEq').style.background = eq>=need?'var(--good)':'var(--bad)';
+  el('barTxt').textContent=`${(eq*100).toFixed(1)}%  /  必要 ${(need*100).toFixed(1)}%`;
+  el('btnNext').className='next show';
+}
+
+/* ---------- chatbot (offline coach) ---------- */
+function chatAppend(cls,html){
+  const d=document.createElement('div'); d.className='msg '+cls; d.innerHTML=html;
+  el('log').appendChild(d); el('log').scrollTop=el('log').scrollHeight;
+}
+function chatSys(txt){ chatAppend('sys',txt); }
+
+function coachAnswer(qRaw){
+  const q=qRaw.toLowerCase();
+  const s=state;
+  const has=(...ws)=>ws.some(w=>q.includes(w));
+  const need=(s.requiredEq*100).toFixed(1);
+  const streetName=['プリフロップ','フロップ','ターン','リバー'][[0,3,4,5].indexOf(s.nBoard)];
+  const pc=posCat(s.heroPosName);
+
+  // ポットオッズの計算・意味
+  if(has('ポットオッズ','ぽっとおっず','必要勝率','オッズって','おっずって','計算方法','どう計算')){
+    return `必要勝率＝コール額 ÷（ポット＋コール額）だよ。<br>今回は ¥${s.toCall.toLocaleString()} ÷（¥${s.potNow.toLocaleString()}＋¥${s.toCall.toLocaleString()}）＝ <span class="hl">${need}%</span>。<br>あなたの勝率がこの ${need}% を超えていれば、長期的に得（+EV）だからコールが正解になる。`;
+  }
+  // 勝率
+  if(has('勝率','かちりつ','何%','なん%','エクイティ','equity','勝てる')){
+    if(s.eq!=null){
+      const edge=(s.eq*100-need).toFixed(1);
+      return `モンテカルロ計算で、あなたの勝率は約 <span class="hl">${(s.eq*100).toFixed(1)}%</span>。必要勝率 ${need}% に対して ${edge>=0?'+':''}${edge}pt。${s.eq*100>=need?'→ コール有利。':'→ 降りが正解。'}`;
+    }
+    if(s.nBoard===0){
+      const tier=preflopTier(s.hero);
+      return `まだ「かける／降りる」を選ぶ前だから正確な数字は伏せておくね。ヒント: 手札は<b>${tier.t}</b>クラス。決定後に数千回シミュレーションした精密な勝率を出すよ。`;
+    }
+    const made=CAT_NAME[rankCards([...s.hero,...s.board]).cat];
+    return `決定前だから正確な勝率は伏せるね。今の役は<b>${made}</b>。「かける／降りる」を選ぶと精密計算した勝率が出るよ。`;
+  }
+  // ポジション
+  if(has('ポジション','ぽじしょん','位置','ポジ','早い','遅い','どこ')){
+    return `あなたは <span class="hl">${s.heroPosName}</span>（${pc.c}）。<br>${pc.note}<br>ボタン（D）は ${names[s.buttonSeat]||'—'} の席だよ。`;
+  }
+  // 役・手札
+  if(has('役','やく','手札','ハンド','てふだ','何持','なにも','強い手','強さ')){
+    const hc=`${cardName(s.hero[0])} と ${cardName(s.hero[1])}`;
+    if(s.nBoard===0){
+      const tier=preflopTier(s.hero);
+      return `手札は ${hc}。<br>プリフロップ評価: <b>${tier.t}</b> — ${tier.note}`;
+    }
+    const made=CAT_NAME[rankCards([...s.hero,...s.board]).cat];
+    const draws=drawInfo(s.hero,s.board);
+    let r=`手札 ${hc}＋ボード${s.nBoard}枚で、現在の役は <b>${made}</b>。`;
+    if(draws.length) r+=`<br>さらに <span class="hl">${draws.join('・')}</span> があり、伸びれば逆転できる。`;
+    return r;
+  }
+  // 相手・人数
+  if(has('相手','あいて','人数','何人','なんにん','多人数','対戦')){
+    return `このポットに残っているのは <b>あなた＋${s.nOpp}人</b>。<br>相手が多いほど誰かが強い手を持つ確率が上がるので、勝ち切るにはより強い手が必要。逆に1〜2人なら弱めの手やドローでも押しやすい。`;
+  }
+  // 賭け額・ポット・持ち金
+  if(has('賭け','かけ','ベット','ぼっと','ポット','持ち金','もちがね','スタック','いくら','金額')){
+    const list=[...state.active].filter(k=>k!==s.heroPos&&s.bets[k]>0)
+      .map(k=>`${names[k]}: ¥${s.bets[k].toLocaleString()}`).join('、')||'なし';
+    return `ポット総額は <span class="hl">¥${s.potNow.toLocaleString()}</span>。今ベットしているのは ${list}。<br>あなたがコールに必要なのは <span class="hl">¥${s.toCall.toLocaleString()}</span>（あなたの持ち金 ¥${(s.stacks[s.heroPos]).toLocaleString()}）。`;
+  }
+  // ブラフ
+  if(has('ブラフ','ぶらふ','はったり','おりさせ','降ろ')){
+    return `このトレーナーの正誤はポットオッズ（コール判断）で採点しているけど、実戦ではポジションが良く相手が少ない時ほどブラフが通りやすい。今は${pc.c}なので${['レイト（有利）'].includes(pc.c)?'ブラフの効きは良い方':'ブラフはやや慎重に'}。`;
+  }
+  // どうすべき・おすすめ
+  if(has('どうすべき','どうする','どうしたら','おすすめ','推奨','コール','call','降り','おり','fold','正解','アドバイス','べき')){
+    if(s.eq!=null){
+      const good=s.eq>=s.requiredEq;
+      return `結論: <b>${good?'かける':'降りる'}</b>。勝率 ${(s.eq*100).toFixed(1)}% ${good?'≥':'<'} 必要 ${need}% だから。`;
+    }
+    let base=`まず必要勝率 <span class="hl">${need}%</span>（¥${s.toCall.toLocaleString()}のコール）を意識してね。`;
+    if(s.nBoard===0){ const t=preflopTier(s.hero); base+=`<br>手札は<b>${t.t}</b>・位置は<b>${s.heroPosName}</b>。${t.note} 相手${s.nOpp}人。`; }
+    else { const made=CAT_NAME[rankCards([...s.hero,...s.board]).cat]; const dr=drawInfo(s.hero,s.board); base+=`<br>現在<b>${made}</b>${dr.length?'＋'+dr.join('・'):''}。`; }
+    base+=`<br>自分で「かける／降りる」を選ぶと、精密な勝率で正誤を採点するよ。`;
+    return base;
+  }
+  if(has('こんにちは','やあ','ヘルプ','help','使い方','何ができ')){
+    return `この局面について「勝率は？」「ポジションは？」「今の役は？」「ポットオッズって？」「どうすべき？」などを聞いてね。盤面の数字を読んで答えるよ。`;
+  }
+  return `ごめん、うまく汲み取れなかった。下のボタンか、「勝率」「ポジション」「役」「相手」「賭け額」「ポットオッズ」「どうすべき」などのキーワードで聞いてみて。`;
+}
+
+function sendChat(text){
+  const t=text.trim(); if(!t) return;
+  chatAppend('user',t);
+  const ans=coachAnswer(t);
+  setTimeout(()=>chatAppend('bot',ans),180);
+  el('chatInput').value='';
+}
+
+const QUICK=['勝率は？','ポジションは？','今の役は？','賭け額は？','ポットオッズって？','どうすべき？'];
+function buildQuick(){
+  const q=el('quick'); q.innerHTML='';
+  QUICK.forEach(txt=>{ const b=document.createElement('button'); b.textContent=txt; b.onclick=()=>sendChat(txt); q.appendChild(b); });
+}
+
+el('btnFold').onclick=()=>decide(false);
+el('btnCall').onclick=()=>decide(true);
+el('btnNext').onclick=newHand;
+el('chatSend').onclick=()=>sendChat(el('chatInput').value);
+el('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(el('chatInput').value); });
+document.addEventListener('keydown',(e)=>{
+  if(document.activeElement===el('chatInput')) return;
+  if(state.answered){ if(e.key==='Enter'){ e.preventDefault(); newHand(); } return; }
+  if(e.key.toLowerCase()==='f') decide(false);
+  if(e.key.toLowerCase()==='c') decide(true);
+});
+
+buildQuick();
+chatAppend('bot','やあ！コーチだよ。配られた局面について聞きたいことを、下のボタンか入力欄からどうぞ。');
+newHand();
+</script>
